@@ -1,0 +1,14 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - run: xcodebuild -project JBApp.xcodeproj -scheme JBApp -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - run: mkdir Payload && cp -r build/Build/Products/Release-iphoneos/JBApp.app Payload/ && zip -r JBApp.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JBApp
+          path: JBApp.ipa
